@@ -33,3 +33,8 @@ Thumbs.db
 # 编辑器个人配置
 .vscode/
 
+# 本地临时 MySQL 数据目录（实验用，不入库）
+.mysqldata/
+
+# 本地备份文件
+*.bak

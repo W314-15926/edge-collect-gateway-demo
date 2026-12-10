@@ -750,15 +750,15 @@ def _inner_collect_loop(slave_id: int, interval: int, modbus_cfg: Dict[str, Any]
             logger.warning(f"从站{slave_id}触发采集限流")
             time.sleep(0.5)
             continue
-        # 采集防并发锁：获取锁
+        # 采集防并发锁：获取锁（Redis 不可用时降级为本地单进程，不抢分布式锁）
         lock_key = f"collect:lock:{slave_id}"
         lock_val: Optional[str] = None
-        if redis_wrap is not None:
+        if redis_wrap is not None and redis_wrap.is_redis_ok():
             lock_val = redis_wrap.try_acquire_lock(lock_key, expire=5)
-        if lock_val is None:
-            logger.debug(f"从站{slave_id}获取采集锁失败，跳过本次采集")
-            time.sleep(0.2)
-            continue
+            if lock_val is None:
+                logger.debug(f"从站{slave_id}获取采集锁失败，跳过本次采集")
+                time.sleep(0.2)
+                continue
         ct, regs, floats, status = read_modbus_regs(client, slave_id, modbus_cfg["addr"], modbus_cfg["count"])
         success_flag = False
         with _lock_stats:

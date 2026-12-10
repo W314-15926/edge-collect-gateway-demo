@@ -20,7 +20,7 @@ Python3.9+ | FastAPI | uvicorn | pymodbus | PyMySQL | redis | pyyaml | threading
 - 自定义MySQL连接池，增加连接有效性检测，自动处理数据库闪断、僵死失效连接
 - Redis实现：设备熔断黑名单、ZSet滑动窗口采集限流、**本机采集防并发锁**；Redis不可用时自动降级内存黑名单兜底
 - 业务容错：告警防抖、脏寄存器过滤、从站在线/离线状态判定
-- 离线容错：MySQL不可用时写入本地JSON缓存；数据库恢复后自动回放缓存数据入库
+- 离线容错：MySQL不可用时写入本地JSON缓存；数据库恢复后，下次启动网关时一次性回放缓存入库（运行中不自动回放）
 - 日志：滚动文件日志，本地txt持久化采集记录、告警记录、统计数据
 - FastAPI接口：健康检查、运行统计查询、告警黑名单运维、配置管理，附带慢请求监控中间件
 - 优雅停机：捕获SIGINT / SIGTERM信号，等待正在执行的采集、入库任务完成后再退出程序
@@ -41,7 +41,7 @@ edge-collect-gateway-demo
 ├── app.yaml.example      # 配置模板，复制为 app.yaml 后修改（app.yaml 不入库）
 ├── schema.sql            # 建表 SQL（业务主表 + 历史备份表）
 ├── requirements.txt      # 项目依赖
-├── bug_notes.md          # 4 类缺陷：现象、根因、改动点、复现、验证
+├── bug_notes.md          # 5 类缺陷：现象、根因、改动点、复现、验证
 ├── history_iter/         # 历史迭代版本 v1–v3，仅留档不参与运行
 ├── collect.log           # 运行日志（256MB × 5 轮转，运行时生成）
 ├── offline_cache.json    # MySQL 不可用时的离线缓存（运行时生成）
